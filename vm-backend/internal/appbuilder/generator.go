@@ -557,28 +557,159 @@ func exactReplace(content string, replacement Replacement) (string, error) {
 	if replacement.Search == "" {
 		return "", errors.New("replacement search cannot be empty")
 	}
-	count := strings.Count(content, replacement.Search)
+	search := replacement.Search
+	replace := replacement.Replace
+
+	// 1) Exact match.
+	if count := strings.Count(content, search); count > 0 || replacement.Occurrence > 0 {
+		if count > 0 {
+			return replaceAtOccurrence(content, search, replace, replacement.Occurrence, count)
+		}
+		// Occurrence requested but exact search missing; try normalized variants below.
+	}
+
+	// 2) Line-ending normalization (CRLF/LF mismatch is common when AI generates patches).
+	for _, candidate := range lineEndingVariants(search, content) {
+		if candidate == search {
+			continue
+		}
+		if count := strings.Count(content, candidate); count > 0 {
+			return replaceAtOccurrence(content, candidate, replace, replacement.Occurrence, count)
+		}
+	}
+
+	// 3) Trimmed-outer-whitespace fallback (model adds/removes surrounding blank lines).
+	trimmed := strings.Trim(search, "\n\r")
+	if trimmed != "" && trimmed != search {
+		if count := strings.Count(content, trimmed); count > 0 {
+			return replaceAtOccurrence(content, trimmed, replace, replacement.Occurrence, count)
+		}
+		for _, candidate := range lineEndingVariants(trimmed, content) {
+			if candidate == trimmed {
+				continue
+			}
+			if count := strings.Count(content, candidate); count > 0 {
+				return replaceAtOccurrence(content, candidate, replace, replacement.Occurrence, count)
+			}
+		}
+	}
+
+	// 4) Trailing-whitespace-insensitive line match (safe only when unique).
+	if start, end, ok := uniqueTrimmedLineMatch(content, search); ok {
+		return content[:start] + replace + content[end:], nil
+	}
+	if trimmed != "" && trimmed != search {
+		if start, end, ok := uniqueTrimmedLineMatch(content, trimmed); ok {
+			return content[:start] + replace + content[end:], nil
+		}
+	}
+
 	if replacement.Occurrence > 0 {
-		if replacement.Occurrence > count {
-			return "", fmt.Errorf("replacement occurrence %d not found", replacement.Occurrence)
+		return "", fmt.Errorf("replacement occurrence %d not found (file may have changed during a long generation; re-read the file or send full file content for this update)", replacement.Occurrence)
+	}
+	return "", fmt.Errorf("replacement search matched 0 times; expected exactly once (file may have changed during a long generation; re-read the file or send full file content for this update)")
+}
+
+func replaceAtOccurrence(content, search, replace string, occurrence, count int) (string, error) {
+	if occurrence > 0 {
+		if occurrence > count {
+			return "", fmt.Errorf("replacement occurrence %d not found", occurrence)
 		}
 		start := 0
-		for i := 1; i <= replacement.Occurrence; i++ {
-			next := strings.Index(content[start:], replacement.Search)
+		for i := 1; i <= occurrence; i++ {
+			next := strings.Index(content[start:], search)
 			if next < 0 {
 				return "", errors.New("replacement not found")
 			}
 			start += next
-			if i < replacement.Occurrence {
-				start += len(replacement.Search)
+			if i < occurrence {
+				start += len(search)
 			}
 		}
-		return content[:start] + replacement.Replace + content[start+len(replacement.Search):], nil
+		return content[:start] + replace + content[start+len(search):], nil
 	}
 	if count != 1 {
 		return "", fmt.Errorf("replacement search matched %d times; expected exactly once", count)
 	}
-	return strings.Replace(content, replacement.Search, replacement.Replace, 1), nil
+	return strings.Replace(content, search, replace, 1), nil
+}
+
+func lineEndingVariants(search, content string) []string {
+	variants := []string{}
+	if strings.Contains(content, "\r\n") && !strings.Contains(search, "\r\n") {
+		variants = append(variants, strings.ReplaceAll(search, "\n", "\r\n"))
+	}
+	if !strings.Contains(content, "\r\n") && strings.Contains(search, "\r\n") {
+		variants = append(variants, strings.ReplaceAll(search, "\r\n", "\n"))
+	}
+	// Also try a plain LF form when content uses LF but search has mixed endings.
+	if strings.Contains(search, "\r\n") {
+		lf := strings.ReplaceAll(search, "\r\n", "\n")
+		if lf != search {
+			variants = append(variants, lf)
+		}
+	}
+	return variants
+}
+
+func uniqueTrimmedLineMatch(content, search string) (start, end int, ok bool) {
+	contentLines := strings.SplitAfter(content, "\n")
+	searchLines := splitLinesKeep(search)
+	if len(searchLines) == 0 {
+		return 0, 0, false
+	}
+	// Normalize search lines for comparison (trim trailing spaces/tabs and trailing \r).
+	normSearch := make([]string, len(searchLines))
+	for i, line := range searchLines {
+		normSearch[i] = strings.TrimRight(strings.TrimSuffix(line, "\n"), " \t\r")
+	}
+	// Don't attempt overly-broad single-line matches.
+	if len(normSearch) == 1 && strings.TrimSpace(normSearch[0]) == "" {
+		return 0, 0, false
+	}
+
+	type span struct{ start, end int }
+	var matches []span
+	// Build line start offsets.
+	offsets := make([]int, len(contentLines)+1)
+	for i, line := range contentLines {
+		offsets[i+1] = offsets[i] + len(line)
+	}
+	// Compare windows.
+	maxStart := len(contentLines) - len(normSearch)
+	for i := 0; i <= maxStart; i++ {
+		matched := true
+		for j := 0; j < len(normSearch); j++ {
+			cl := strings.TrimRight(strings.TrimSuffix(contentLines[i+j], "\n"), " \t\r")
+			if cl != normSearch[j] {
+				matched = false
+				break
+			}
+		}
+		if matched {
+			matches = append(matches, span{start: offsets[i], end: offsets[i+len(normSearch)]})
+			if len(matches) > 1 {
+				return 0, 0, false
+			}
+		}
+	}
+	if len(matches) != 1 {
+		return 0, 0, false
+	}
+	return matches[0].start, matches[0].end, true
+}
+
+func splitLinesKeep(s string) []string {
+	if s == "" {
+		return nil
+	}
+	lines := strings.SplitAfter(s, "\n")
+	// If the original didn't end with \n, SplitAfter still gives the last segment without \n, which is fine.
+	// If it did end with \n, SplitAfter may produce a trailing empty string.
+	if len(lines) > 0 && lines[len(lines)-1] == "" {
+		lines = lines[:len(lines)-1]
+	}
+	return lines
 }
 
 func extractJSONObject(content string) string {

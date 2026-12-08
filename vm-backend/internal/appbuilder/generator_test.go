@@ -124,3 +124,41 @@ func TestValidateManifestRejectsArbitraryDependencyAndScript(t *testing.T) {
 		t.Fatalf("expected script rejection, got %v", err)
 	}
 }
+func TestApplyOperationsToleratesLineEndingAndTrailingWhitespaceDrift(t *testing.T) {
+	t.Parallel()
+	content := "export function App() {\n  return <div>Hello</div>\n}\n"
+	hash := aistudio.HashContent(content)
+	current := map[string]aistudio.ProjectFile{
+		"src/App.tsx": {Path: "src/App.tsx", CurrentContent: content, ContentHash: hash},
+	}
+	// Search uses CRLF and different trailing whitespace than the file.
+	changes, err := ApplyOperations(current, []FileOperation{{
+		Type: "update_file", Path: "src/App.tsx", BaseHash: hash,
+		Replacements: []Replacement{{Search: "export function App() {  \r\n  return <div>Hello</div>\r\n}\r\n", Replace: "export function App() {\n  return <div>Hello world</div>\n}\n"}},
+	}})
+	if err != nil {
+		t.Fatalf("expected tolerant replacement, got %v", err)
+	}
+	if len(changes) != 1 || !strings.Contains(changes[0].Content, "Hello world") {
+		t.Fatalf("unexpected changes: %+v", changes)
+	}
+}
+
+func TestApplyOperationsToleratesTrimmedOuterWhitespace(t *testing.T) {
+	t.Parallel()
+	content := "const a = 1\n\nconst b = 2\n"
+	hash := aistudio.HashContent(content)
+	current := map[string]aistudio.ProjectFile{
+		"src/value.ts": {Path: "src/value.ts", CurrentContent: content, ContentHash: hash},
+	}
+	changes, err := ApplyOperations(current, []FileOperation{{
+		Type: "update_file", Path: "src/value.ts", BaseHash: hash,
+		Replacements: []Replacement{{Search: "\nconst b = 2\n", Replace: "const b = 3\n"}},
+	}})
+	if err != nil {
+		t.Fatalf("expected trimmed-outer-whitespace match, got %v", err)
+	}
+	if !strings.Contains(changes[0].Content, "const b = 3") {
+		t.Fatalf("unexpected content: %s", changes[0].Content)
+	}
+}
