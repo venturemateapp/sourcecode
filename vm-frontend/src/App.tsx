@@ -42,6 +42,7 @@ import { MessagesPage } from './pages/venturemate/Messages';
 import { LandingPage } from './pages/LandingPage';
 import { PrivacyPolicy } from './pages/PrivacyPolicy';
 import { TermsOfService } from './pages/TermsOfService';
+import { NotFound } from './pages/NotFound';
 import { OnboardingPage } from './pages/onboarding/OnboardingPage';
 import { BusinessProvider, useBusiness } from './contexts/BusinessContext';
 import { SubscriptionProvider, useSubscription } from './contexts/SubscriptionContext';
@@ -353,13 +354,14 @@ function App() {
         </Route>
         <Route path="/vm/onboarding" element={<ToastProvider><OnboardingPage /></ToastProvider>} />
         <Route element={<ProtectedRoute />}>
-          <Route path="/vm/*" element={<SubscriptionProvider><ToastProvider><VentureMateApp /></ToastProvider></SubscriptionProvider>} />
+          <Route path="/vm" element={<SubscriptionProvider><ToastProvider><VentureMateApp /></ToastProvider></SubscriptionProvider>} />
           <Route path="/vm/admin" element={<AdminDashboard />} />
         </Route>
         <Route path="/" element={<LandingPage />} />
         <Route path="/policy" element={<PrivacyPolicy />} />
         <Route path="/termsofservice" element={<TermsOfService />} />
         <Route path="/signup" element={<ToastProvider><SignUp /></ToastProvider>} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
     </LocalizationProvider>

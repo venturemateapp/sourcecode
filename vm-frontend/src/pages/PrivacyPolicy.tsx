@@ -145,18 +145,32 @@ export function PrivacyPolicy() {
                     underline="none"
                     sx={{
                       display: 'flex',
-                      gap: 1.25,
-                      alignItems: 'baseline',
+                      gap: 1,
+                      alignItems: 'flex-start',
+                      minWidth: 0,
                       px: 1,
                       py: 0.8,
                       borderRadius: 1.5,
                       color: 'var(--vm-text-secondary)',
                       fontSize: 13,
+                      lineHeight: 1.45,
+                      overflowWrap: 'anywhere',
                       '&:hover': { color: 'var(--vm-primary-200)', backgroundColor: 'rgba(16,185,129,.08)' },
                     }}
                   >
-                    <Box component="span" sx={{ color: 'var(--vm-primary-400)', fontSize: 10, fontVariantNumeric: 'tabular-nums' }}>{section.number}</Box>
-                    {section.title}
+                    <Box
+                      component="span"
+                      sx={{
+                        flex: '0 0 2ch',
+                        whiteSpace: 'nowrap',
+                        color: 'var(--vm-primary-400)',
+                        fontSize: 10,
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
+                      {section.number}
+                    </Box>
+                    <Box component="span" sx={{ minWidth: 0 }}>{section.title}</Box>
                   </Link>
                 ))}
               </Box>
