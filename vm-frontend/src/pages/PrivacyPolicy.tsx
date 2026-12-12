@@ -1,53 +1,207 @@
-import { Box, Typography, Container } from '@mui/material';
+import { Box, Container, Link, Typography } from '@mui/material';
+import { ArrowUpRight, LockKeyhole } from 'lucide-react';
+
+const sections = [
+  {
+    id: 'overview',
+    number: '01',
+    title: 'Overview',
+    paragraphs: [
+      'VentureMate is committed to protecting the privacy, confidentiality, integrity, and security of information entrusted to its services. This page summarizes the privacy and data principles in Part VIII of the VentureMate Master Terms of Service.',
+      'This summary should be read with VentureMate’s Data Governance Policy, Information Security Policy, AI Governance Policy, and other applicable policies. Applicable data protection laws and lawful user instructions also apply.',
+    ],
+  },
+  {
+    id: 'information',
+    number: '02',
+    title: 'Information handled',
+    paragraphs: [
+      'Depending on the services you use, VentureMate may process personal information, account and authentication information, business information, and User Content you submit. User Content can include information, documents, datasets, prompts, instructions, uploaded materials, and AI-generated outputs.',
+      'The information processed depends on the features you use. The Master Terms describe these categories at a high level; applicable privacy and data governance documents provide further detail.',
+    ],
+  },
+  {
+    id: 'use',
+    number: '03',
+    title: 'How information is used',
+    paragraphs: [
+      'VentureMate processes information as needed to provide requested services, authenticate users, secure accounts, operate the platform, deliver AI-assisted features, facilitate authorised collaboration, perform backups and disaster recovery, and improve service quality where permitted by law.',
+      'Information may also be used to meet legal and regulatory obligations and to investigate fraud, abuse, or security incidents.',
+    ],
+  },
+  {
+    id: 'ai',
+    number: '04',
+    title: 'AI features',
+    paragraphs: [
+      'When you use AI features, VentureMate may process your prompts, instructions, uploaded materials, and the resulting outputs to provide that functionality. This processing follows the Terms, the Privacy Policy, the Data Governance Policy, the AI Governance Policy, and applicable law.',
+      'Where controls or opt-out mechanisms are provided for AI model improvement, VentureMate will honour those selections in accordance with applicable legal requirements. Appropriate technical and organisational measures are used to protect confidential and personal information involved in AI development and improvement.',
+    ],
+  },
+  {
+    id: 'sharing',
+    number: '05',
+    title: 'When information is shared',
+    paragraphs: [
+      'Information may be shared when needed to provide requested services, enable authorised integrations, process payments, support marketplace transactions, meet legal obligations, protect users or the public, investigate fraud or security incidents, or respond to lawful requests from competent authorities.',
+      'When information is shared with service providers, processors, or partners, VentureMate will seek to put appropriate contractual, technical, and organisational safeguards in place. VentureMate does not sell User Content or confidential business information to third parties.',
+    ],
+  },
+  {
+    id: 'transfers',
+    number: '06',
+    title: 'International transfers',
+    paragraphs: [
+      'VentureMate may use globally distributed cloud infrastructure, which can involve processing information in other countries. Where information crosses national borders, VentureMate will implement safeguards consistent with applicable data protection laws. These may include contractual protections, recognised transfer mechanisms, adequacy decisions, technical safeguards, and organisational controls.',
+    ],
+  },
+  {
+    id: 'retention',
+    number: '07',
+    title: 'How long information is kept',
+    paragraphs: [
+      'Information is retained only for as long as reasonably necessary to provide the services, comply with legal obligations, resolve disputes, enforce contractual rights, maintain business continuity, and protect the platform’s security and integrity.',
+      'Retention periods are governed by VentureMate’s Data Governance Policy, applicable legal requirements, and legitimate business needs. When a retention period ends, information will be securely deleted, anonymised, or otherwise disposed of in accordance with applicable law.',
+    ],
+  },
+  {
+    id: 'security',
+    number: '08',
+    title: 'Security and incidents',
+    paragraphs: [
+      'VentureMate uses reasonable technical, organisational, and administrative safeguards. Depending on the service, these may include encryption in transit and at rest where appropriate, access controls, multi-factor authentication, network security, vulnerability management, logging and monitoring, incident response, backups, secure development, and security assessments.',
+      'No information system can be guaranteed completely secure. If VentureMate becomes aware of an incident affecting information processed through its services, it will respond under its incident response procedures and applicable legal obligations. Where required by law, affected users and competent authorities will be notified within applicable timeframes.',
+    ],
+  },
+  {
+    id: 'your-part',
+    number: '09',
+    title: 'Your part',
+    paragraphs: [
+      'You are responsible for ensuring that personal information you submit through the services is collected and provided lawfully. You are also responsible for choosing what confidential information to upload and managing access for people authorised within your organisation.',
+      'Take reasonable steps to protect your accounts, devices, and information: use strong credentials, enable multi-factor authentication where available, keep devices and software updated, protect confidential information, avoid sharing credentials with unauthorised people, and promptly report suspected security incidents.',
+    ],
+  },
+];
 
 export function PrivacyPolicy() {
   return (
-    <Box sx={{ bgcolor: '#0f172a', minHeight: '100vh', color: '#e2e8f0', py: 6 }}>
-      <Container maxWidth="md">
-        <Typography sx={{ fontSize: 32, fontWeight: 800, color: '#10b981', mb: 1 }}>Privacy Policy</Typography>
-        <Typography sx={{ fontSize: 13, color: '#64748b', mb: 4 }}>Last updated: July 26, 2026</Typography>
+    <Box
+      sx={{
+        minHeight: '100vh',
+        py: { xs: 5, md: 9 },
+        color: 'var(--vm-text-primary)',
+        background: 'radial-gradient(ellipse at 12% 0%, rgba(16,185,129,.12), transparent 34%), var(--vm-bg-primary)',
+      }}
+    >
+      <Container maxWidth="lg">
+        <Box sx={{ maxWidth: 960, mx: 'auto' }}>
+          <Box sx={{ mb: { xs: 4, md: 6 } }}>
+            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, color: 'var(--vm-primary-300)', mb: 2 }}>
+              <LockKeyhole size={16} aria-hidden="true" />
+              <Typography component="span" sx={{ fontSize: 12, fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase' }}>
+                VentureMate · Privacy
+              </Typography>
+            </Box>
+            <Typography component="h1" sx={{ fontSize: { xs: 36, md: 54 }, lineHeight: 1.08, fontWeight: 750, letterSpacing: '-.04em', mb: 2 }}>
+              Privacy, made clear.
+            </Typography>
+            <Typography sx={{ maxWidth: 690, color: 'var(--vm-text-secondary)', fontSize: { xs: 15, md: 17 }, lineHeight: 1.8 }}>
+              How VentureMate handles information across its services, AI features, integrations, and marketplace.
+            </Typography>
+            <Typography sx={{ mt: 2, fontSize: 13, color: 'var(--vm-text-muted)' }}>
+              Read together with the VentureMate Master Terms of Service and the applicable governance policies.
+            </Typography>
+          </Box>
 
-        <Section title="1. Information We Collect">
-          <p>We collect information you provide when creating an account, including your name, email address, and business details. When you sign in with Google, we receive your name, email, and profile picture from Google. If you connect your Google Calendar, we access your calendar events to display them in our app.</p>
-        </Section>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', md: '220px minmax(0, 1fr)' },
+              gap: { xs: 3, md: 7 },
+              alignItems: 'start',
+            }}
+          >
+            <Box
+              component="nav"
+              aria-label="Privacy policy sections"
+              sx={{
+                position: { md: 'sticky' },
+                top: 24,
+                p: 2,
+                border: '1px solid var(--vm-border-subtle)',
+                borderRadius: 3,
+                backgroundColor: 'rgba(10,31,22,.74)',
+              }}
+            >
+              <Typography sx={{ px: 1, pb: 1.25, color: 'var(--vm-text-muted)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase' }}>
+                In this policy
+              </Typography>
+              <Box sx={{ display: 'grid', gap: 0.25 }}>
+                {sections.map((section) => (
+                  <Link
+                    key={section.id}
+                    href={`#${section.id}`}
+                    underline="none"
+                    sx={{
+                      display: 'flex',
+                      gap: 1.25,
+                      alignItems: 'baseline',
+                      px: 1,
+                      py: 0.8,
+                      borderRadius: 1.5,
+                      color: 'var(--vm-text-secondary)',
+                      fontSize: 13,
+                      '&:hover': { color: 'var(--vm-primary-200)', backgroundColor: 'rgba(16,185,129,.08)' },
+                    }}
+                  >
+                    <Box component="span" sx={{ color: 'var(--vm-primary-400)', fontSize: 10, fontVariantNumeric: 'tabular-nums' }}>{section.number}</Box>
+                    {section.title}
+                  </Link>
+                ))}
+              </Box>
+            </Box>
 
-        <Section title="2. How We Use Your Information">
-          <p>We use your information to: provide and maintain our services, display your synced calendar events, send invoice emails to your customers on your behalf, improve and personalize your experience, and communicate with you about your account.</p>
-        </Section>
+            <Box component="main" sx={{ minWidth: 0 }}>
+              {sections.map((section) => (
+                <Box
+                  component="section"
+                  id={section.id}
+                  key={section.id}
+                  sx={{
+                    scrollMarginTop: 24,
+                    py: { xs: 2.5, md: 3.25 },
+                    borderTop: '1px solid var(--vm-border-subtle)',
+                    '&:first-of-type': { borderTop: 0, pt: 0 },
+                  }}
+                >
+                  <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1.5, mb: 1.4 }}>
+                    <Typography sx={{ color: 'var(--vm-primary-400)', fontSize: 11, fontWeight: 700, letterSpacing: '.08em', fontVariantNumeric: 'tabular-nums' }}>
+                      {section.number}
+                    </Typography>
+                    <Typography component="h2" sx={{ fontSize: { xs: 19, md: 21 }, lineHeight: 1.3, fontWeight: 700, letterSpacing: '-.015em' }}>
+                      {section.title}
+                    </Typography>
+                  </Box>
+                  <Box sx={{ pl: { xs: 0, sm: 4 }, display: 'grid', gap: 1.2 }}>
+                    {section.paragraphs.map((paragraph) => (
+                      <Typography key={paragraph} sx={{ color: 'var(--vm-text-secondary)', fontSize: 14, lineHeight: 1.85 }}>
+                        {paragraph}
+                      </Typography>
+                    ))}
+                  </Box>
+                </Box>
+              ))}
 
-        <Section title="3. Google Calendar Data">
-          <p>If you connect your Google Calendar, we only read your calendar events to display them within our app. We never modify, delete, or share your calendar data with third parties. You can disconnect your calendar at any time, which removes our access to your calendar data.</p>
-        </Section>
-
-        <Section title="4. Data Sharing">
-          <p>We do not sell your personal data. We may share data with service providers (e.g., cloud hosting, email delivery) who are contractually bound to protect your data. We may disclose data if required by law.</p>
-        </Section>
-
-        <Section title="5. Data Security">
-          <p>We implement industry-standard security measures including encryption in transit (TLS) and at rest. OAuth tokens are stored encrypted in our database. Access to your data is restricted to authorized personnel only.</p>
-        </Section>
-
-        <Section title="6. Data Retention">
-          <p>We retain your data for as long as your account is active. If you delete your account, your data is permanently deleted within 30 days. Google Calendar tokens can be revoked at any time via Google's security settings.</p>
-        </Section>
-
-        <Section title="7. Your Rights">
-          <p>You can access, update, or delete your data at any time through your account settings. You can revoke Google Calendar access via your Google Account settings. Contact us at support@venturemate.net for data requests.</p>
-        </Section>
-
-        <Section title="8. Contact">
-          <p>For privacy-related inquiries, contact us at:<br />Email: support@venturemate.net<br />Address: VentureMate Inc., [Your Address]</p>
-        </Section>
+              <Box sx={{ mt: 2, pt: 2.5, borderTop: '1px solid var(--vm-border-subtle)' }}>
+                <Link href="/termsofservice" underline="none" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, color: 'var(--vm-primary-300)', fontSize: 13, fontWeight: 600, '&:hover': { color: 'var(--vm-primary-200)' } }}>
+                  Read the Master Terms of Service <ArrowUpRight size={15} aria-hidden="true" />
+                </Link>
+              </Box>
+            </Box>
+          </Box>
+        </Box>
       </Container>
-    </Box>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <Box sx={{ mb: 4 }}>
-      <Typography sx={{ fontSize: 18, fontWeight: 700, color: '#10b981', mb: 1.5 }}>{title}</Typography>
-      <Typography sx={{ fontSize: 14, color: '#cbd5e1', lineHeight: 1.8 }}>{children}</Typography>
     </Box>
   );
 }
