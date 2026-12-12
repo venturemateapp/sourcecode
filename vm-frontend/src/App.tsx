@@ -358,7 +358,8 @@ function App() {
           <Route path="/vm/admin" element={<AdminDashboard />} />
         </Route>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/policy" element={<PrivacyPolicy />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/policy" element={<Navigate to="/privacy-policy" replace />} />
         <Route path="/termsofservice" element={<TermsOfService />} />
         <Route path="/signup" element={<ToastProvider><SignUp /></ToastProvider>} />
         <Route path="*" element={<NotFound />} />

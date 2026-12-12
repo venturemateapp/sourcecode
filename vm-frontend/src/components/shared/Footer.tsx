@@ -3,8 +3,7 @@ import { Link as RouterLink } from 'react-router-dom';
 
 const links = [
   { label: 'Terms', href: '/termsofservice' },
-  { label: 'Privacy', href: '/policy' },
-  { label: 'Cookies', href: '/policy' },
+  { label: 'Privacy', href: '/privacy-policy' },
 ];
 
 export function Footer() {

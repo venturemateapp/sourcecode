@@ -1059,8 +1059,7 @@ export function LandingPage() {
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
             <Box sx={{ display: 'flex', gap: 4 }}>
               <Link component={RouterLink} to="/termsofservice" underline="none" sx={{ color: '#64748b', fontSize: '0.875rem', cursor: 'pointer', '&:hover': { color: '#10b981' } }}>Terms</Link>
-              <Link component={RouterLink} to="/policy" underline="none" sx={{ color: '#64748b', fontSize: '0.875rem', cursor: 'pointer', '&:hover': { color: '#10b981' } }}>Privacy</Link>
-              <Link component={RouterLink} to="/policy" underline="none" sx={{ color: '#64748b', fontSize: '0.875rem', cursor: 'pointer', '&:hover': { color: '#10b981' } }}>Cookies</Link>
+              <Link component={RouterLink} to="/privacy-policy" underline="none" sx={{ color: '#64748b', fontSize: '0.875rem', cursor: 'pointer', '&:hover': { color: '#10b981' } }}>Privacy</Link>
             </Box>
             <Typography variant="body2" sx={{ color: '#64748b' }}>
               &copy; {new Date().getFullYear()} VentureMate. All rights reserved.
