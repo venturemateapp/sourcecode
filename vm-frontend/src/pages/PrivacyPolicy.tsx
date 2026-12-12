@@ -118,7 +118,7 @@ const sections = [
     title: 'Changes and contact',
     paragraphs: [
       'We may update this policy as laws, services, and processing change. For material changes, we will provide appropriate notice through the platform, email, website, or another reasonable channel. The effective date will be stated in the updated version.',
-      'Privacy Office, VentureMate · privacy@venturemate.net · General support: support@venturemate.net · venturemate.net. Postal address: to be inserted when VentureMate’s registered office is established. The supplied policy lists Version 1.0 and leaves the effective date and last-reviewed date to be assigned upon formal adoption.',
+      'Email: info@venturemate.net · General Support: support@venturemate.net · Website: https://www.venturemate.net. The supplied policy lists Version 1.0 and leaves the effective date and last-reviewed date to be assigned upon formal adoption.',
     ],
   },
 ];
